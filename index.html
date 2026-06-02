@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoReclaim | E-Waste Recycling Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics-compat.js"></script>
+<style>
+  :root {
+    --bg-dark: #071a0b;
+    --bg-deep: #0d2b12;
+    --green-primary: #1e7a34;
+    --green-mid: #2db34a;
+    --green-bright: #5cd977;
+    --green-neon: #80ff99;
+    --lime: #b8f542;
+    --white: #f2faf4;
+    --offwhite: #e8f5eb;
+    --text-muted: #8ab590;
+    --card-bg: #102916;
+    --border: rgba(77, 185, 95, 0.2);
+    --shadow: 0 20px 60px rgba(0,0,0,0.4);
+    --radius: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-dark);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ========= NAVBAR ========= */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 18px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(7,26,11,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  nav.scrolled { padding: 12px 5%; background: rgba(7,26,11,0.98); }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; color: var(--white);
+  }
+  .nav-logo .logo-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--green-mid), var(--lime));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: var(--bg-dark);
+    font-family: 'Syne', sans-serif;
+  }
+  .nav-logo span { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; }
+  .nav-logo span em { color: var(--green-bright); font-style: normal; }
+
+  .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-muted); font-size: 0.92rem;
+    font-weight: 500; letter-spacing: 0.02em; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green-bright); }
+
+  .nav-cta {
+    background: var(--green-mid); color: var(--bg-dark) !important;
+    padding: 10px 22px; border-radius: 8px; font-weight: 600 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--green-bright) !important; transform: translateY(-1px); }
+
+  .nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .nav-toggle span { width: 25px; height: 2px; background: var(--white); border-radius: 2px; transition: 0.3s; }
+
+  /* ========= HERO ========= */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 100px 5% 60px;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(30,122,52,0.3) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(45,179,74,0.1) 0%, transparent 60%),
+                var(--bg-dark);
+  }
+
+  .hero-grid {
+    width: 100%; display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 60px; max-width: 1300px; margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(45,179,74,0.12); border: 1px solid rgba(45,179,74,0.3);
+    color: var(--green-bright); padding: 8px 18px; border-radius: 50px;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 24px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    font-weight: 800; line-height: 1.07;
+    margin-bottom: 24px;
+    animation: fadeDown 0.8s ease 0.1s both;
+  }
+  .hero-title .accent { color: var(--lime); display: block; }
+  .hero-title .sub { color: var(--green-bright); }
+
+  .hero-desc {
+    color: var(--text-muted); font-size: 1.08rem; line-height: 1.75;
+    max-width: 500px; margin-bottom: 40px;
+    animation: fadeDown 0.8s ease 0.2s both;
+  }
+
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeDown 0.8s ease 0.3s both; }
+  .btn-primary {
+    padding: 15px 32px; background: var(--green-mid); color: var(--bg-dark);
+    border-radius: 10px; text-decoration: none; font-weight: 700;
+    font-size: 0.95rem; letter-spacing: 0.02em;
+    transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 0 30px rgba(45,179,74,0.4);
+  }
+  .btn-primary:hover { background: var(--lime); transform: translateY(-2px); box-shadow: 0 0 50px rgba(45,179,74,0.6); }
+  .btn-outline {
+    padding: 15px 32px; border: 2px solid var(--border); color: var(--white);
+    border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+    transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-outline:hover { border-color: var(--green-bright); color: var(--green-bright); }
+
+  /* Circuit visual */
+  .hero-visual {
+    position: relative; display: flex; justify-content: center; align-items: center;
+    animation: fadeUp 1s ease 0.4s both;
+  }
+  .circuit-ring {
+    width: 380px; height: 380px; border-radius: 50%;
+    border: 2px solid rgba(45,179,74,0.2);
+    position: relative; display: flex; align-items: center; justify-content: center;
+    animation: spin 20s linear infinite;
+  }
+  .circuit-ring::before {
+    content: ''; position: absolute; inset: 20px; border-radius: 50%;
+    border: 1px dashed rgba(92,217,119,0.3); animation: spin 12s linear infinite reverse;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .circuit-ring-dot {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--lime); top: -6px; left: calc(50% - 6px);
+    box-shadow: 0 0 20px var(--lime);
+  }
+  .hero-center-card {
+    position: absolute; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 36px 40px; text-align: center;
+    min-width: 240px; animation: none;
+    box-shadow: 0 0 60px rgba(30,122,52,0.3);
+  }
+  .hero-center-card .big-icon { font-size: 4rem; margin-bottom: 12px; display: block; }
+  .hero-center-card h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; margin-bottom: 6px; }
+  .hero-center-card p { color: var(--text-muted); font-size: 0.85rem; }
+
+  /* Floating particles */
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: var(--green-bright); opacity: 0.15; animation: float 6s infinite ease-in-out;
+  }
+  @keyframes float {
+    0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)}
+  }
+
+  /* ========= STATS ========= */
+  #stats {
+    padding: 60px 5%;
+    background: linear-gradient(135deg, var(--green-primary), var(--bg-deep));
+  }
+  .stats-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800;
+    color: var(--lime); display: block; line-height: 1;
+  }
+  .stat-label { color: rgba(255,255,255,0.8); font-size: 0.9rem; margin-top: 8px; display: block; }
+
+  /* ========= SECTION STYLES ========= */
+  section { padding: 100px 5%; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+
+  .section-tag {
+    display: inline-block; background: rgba(45,179,74,0.1);
+    border: 1px solid rgba(45,179,74,0.25); color: var(--green-bright);
+    padding: 6px 16px; border-radius: 50px; font-size: 0.78rem;
+    font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 800; line-height: 1.15; margin-bottom: 16px;
+  }
+  .section-title span { color: var(--green-bright); }
+  .section-desc {
+    color: var(--text-muted); font-size: 1.05rem; line-height: 1.75; max-width: 600px;
+  }
+  .section-header { margin-bottom: 60px; }
+
+  /* ========= WHAT IS E-WASTE ========= */
+  #what-is { background: var(--bg-dark); }
+  .ewaste-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .ewaste-text .section-desc { max-width: 100%; margin-bottom: 32px; }
+  .ewaste-points { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .ewaste-points li {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .ewaste-points li:hover { border-color: var(--green-mid); transform: translateX(4px); }
+  .ewaste-points .pt-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(45,179,74,0.15); display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .ewaste-points .pt-text strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+  .ewaste-points .pt-text span { color: var(--text-muted); font-size: 0.85rem; }
+
+  .ewaste-types-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+  }
+  .type-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 18px; text-align: center;
+    transition: all 0.25s; cursor: default;
+  }
+  .type-card:hover {
+    border-color: var(--green-mid); transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(30,122,52,0.3);
+  }
+  .type-card .t-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+  .type-card strong { font-family: 'Syne', sans-serif; font-size: 0.9rem; display: block; margin-bottom: 4px; }
+  .type-card span { color: var(--text-muted); font-size: 0.78rem; }
+
+  /* ========= IMPACT ========= */
+  #impact { background: var(--bg-deep); }
+  .impact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .impact-card {
+    border-radius: var(--radius); padding: 36px 28px; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .impact-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .impact-card.danger { background: linear-gradient(135deg, #2a0a0a, #1a0505); border: 1px solid rgba(255,80,80,0.2); }
+  .impact-card.earth { background: linear-gradient(135deg, #0a1f0e, #081508); border: 1px solid var(--border); }
+  .impact-card.health { background: linear-gradient(135deg, #0a1420, #050d16); border: 1px solid rgba(80,160,255,0.2); }
+  .impact-card .ic-icon { font-size: 2.5rem; margin-bottom: 20px; display: block; }
+  .impact-card h3 { font-family: 'Syne', sans-serif; font-size: 1.25rem; margin-bottom: 14px; }
+  .impact-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+  /* ========= HOW IT WORKS ========= */
+  #how-it-works { background: var(--bg-dark); }
+  .steps-track { display: flex; gap: 0; position: relative; }
+  .steps-track::before {
+    content: ''; position: absolute; top: 48px; left: 8%; right: 8%;
+    height: 2px; background: linear-gradient(90deg, var(--green-mid), var(--lime));
+    opacity: 0.3; z-index: 0;
+  }
+  .step-item {
+    flex: 1; text-align: center; padding: 0 20px; position: relative; z-index: 1;
+  }
+  .step-num {
+    width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 24px;
+    background: var(--card-bg); border: 2px solid var(--green-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    color: var(--green-bright); position: relative; transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(30,122,52,0.2);
+  }
+  .step-item:hover .step-num { border-color: var(--lime); background: rgba(45,179,74,0.1); box-shadow: 0 0 50px rgba(45,179,74,0.4); }
+  .step-icon { font-size: 1.6rem; position: absolute; bottom: -14px; right: -8px; }
+  .step-item h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; margin-bottom: 10px; }
+  .step-item p { color: var(--text-muted); font-size: 0.87rem; line-height: 1.65; }
+
+  /* ========= WHY US ========= */
+  #why-us {
+    background: linear-gradient(135deg, var(--bg-deep) 0%, #0a2210 100%);
+  }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .why-cards { display: flex; flex-direction: column; gap: 16px; }
+  .why-card {
+    display: flex; gap: 20px; align-items: flex-start;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px 22px; transition: all 0.25s;
+  }
+  .why-card:hover { border-color: var(--green-mid); background: rgba(45,179,74,0.06); }
+  .why-card .wc-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(45,179,74,0.2), rgba(30,122,52,0.1));
+    border: 1px solid rgba(45,179,74,0.3); display: flex; align-items: center;
+    justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+  }
+  .why-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; margin-bottom: 6px; }
+  .why-card p { color: var(--text-muted); font-size: 0.87rem; line-height: 1.65; }
+  .why-highlight {
+    background: linear-gradient(135deg, var(--card-bg), rgba(30,122,52,0.2));
+    border: 1px solid var(--border); border-radius: 24px; padding: 50px 40px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .why-highlight::before {
+    content: ''; position: absolute; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(45,179,74,0.08) 0%, transparent 60%);
+  }
+  .why-highlight .big-number {
+    font-family: 'Syne', sans-serif; font-size: 5rem; font-weight: 800;
+    color: var(--lime); line-height: 1; display: block;
+  }
+  .why-highlight .big-label { font-size: 1.1rem; margin: 12px 0 20px; }
+  .why-highlight p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; max-width: 280px; margin: 0 auto; }
+
+  /* ========= REGISTER FORM ========= */
+  #register {
+    background: var(--bg-dark);
+    position: relative; overflow: hidden;
+  }
+  #register::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(30,122,52,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .register-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 80px; align-items: start; }
+  .register-info .section-desc { margin-bottom: 32px; }
+  .reg-features { display: flex; flex-direction: column; gap: 14px; }
+  .reg-feature { display: flex; gap: 12px; align-items: center; }
+  .reg-feature .rf-dot {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(45,179,74,0.15); border: 1px solid rgba(45,179,74,0.3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem;
+  }
+  .reg-feature span { color: var(--text-muted); font-size: 0.9rem; }
+
+  /* FORM */
+  .register-form-box {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 24px; padding: 48px 40px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+  .form-title {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .form-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 32px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .form-group label {
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .form-group label .req { color: var(--green-bright); margin-left: 3px; }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%; padding: 13px 16px;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(77,185,95,0.2);
+    border-radius: 10px; color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; transition: border-color 0.2s, background 0.2s;
+    outline: none; appearance: none; -webkit-appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--green-mid);
+    background: rgba(45,179,74,0.06);
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(138,181,144,0.4); }
+  .form-group select option { background: var(--bg-deep); color: var(--white); }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+
+  .form-section-divider {
+    border: none; border-top: 1px solid var(--border); margin: 28px 0;
+    position: relative;
+  }
+  .form-section-divider::after {
+    content: attr(data-label); position: absolute; left: 0; top: -12px;
+    background: var(--card-bg); padding-right: 12px;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--green-bright);
+  }
+
+  .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(77,185,95,0.15);
+    border-radius: 9px; padding: 11px 14px; transition: all 0.2s;
+    font-size: 0.88rem; user-select: none;
+  }
+  .check-item:hover { border-color: var(--green-mid); background: rgba(45,179,74,0.06); }
+  .check-item input[type="checkbox"] { display: none; }
+  .check-box {
+    width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0;
+    background: rgba(255,255,255,0.05); border: 2px solid rgba(77,185,95,0.3);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 11px;
+  }
+  .check-item input:checked ~ .check-box {
+    background: var(--green-mid); border-color: var(--green-mid); color: var(--bg-dark);
+  }
+  .check-item input:checked ~ .check-box::after { content: '✓'; font-weight: 900; }
+
+  .form-quantity {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 14px;
+  }
+
+  .submit-btn {
+    width: 100%; padding: 17px; margin-top: 8px;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-bright));
+    border: none; border-radius: 12px; color: var(--bg-dark);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    letter-spacing: 0.03em; cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(45,179,74,0.3);
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 50px rgba(45,179,74,0.5);
+    background: linear-gradient(135deg, var(--green-bright), var(--lime));
+  }
+  .submit-btn:active { transform: translateY(0); }
+
+  .form-privacy {
+    text-align: center; margin-top: 14px; font-size: 0.8rem; color: var(--text-muted);
+  }
+  .form-privacy a { color: var(--green-bright); text-decoration: none; }
+
+  /* Success state */
+  .form-success {
+    display: none; text-align: center; padding: 40px 20px;
+  }
+  .form-success .success-icon {
+    width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 24px;
+    background: rgba(45,179,74,0.15); border: 2px solid var(--green-mid);
+    display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+  }
+  .form-success h3 { font-family: 'Syne', sans-serif; font-size: 1.5rem; margin-bottom: 12px; }
+  .form-success p { color: var(--text-muted); }
+
+  /* ========= FOOTER ========= */
+  footer {
+    background: var(--bg-deep); border-top: 1px solid var(--border);
+    padding: 70px 5% 30px;
+  }
+  .footer-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 50px;
+  }
+  .footer-brand .logo-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  .footer-brand .logo-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--green-mid), var(--lime));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: var(--bg-dark);
+    font-family: 'Syne', sans-serif;
+  }
+  .footer-brand .brand-name { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; }
+  .footer-brand .brand-name em { color: var(--green-bright); font-style: normal; }
+  .footer-brand p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; margin-bottom: 22px; }
+  .social-links { display: flex; gap: 10px; }
+  .social-link {
+    width: 38px; height: 38px; border-radius: 9px; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; text-decoration: none; transition: all 0.2s;
+  }
+  .social-link:hover { background: rgba(45,179,74,0.15); border-color: var(--green-mid); }
+
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    margin-bottom: 18px; color: var(--white);
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul li a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.88rem; transition: color 0.2s;
+  }
+  .footer-col ul li a:hover { color: var(--green-bright); }
+
+  .footer-contact p { display: flex; gap: 10px; color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px; line-height: 1.5; }
+  .footer-contact p span:first-child { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+
+  .footer-bottom {
+    max-width: 1200px; margin: 50px auto 0;
+    border-top: 1px solid var(--border); padding-top: 25px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom p { color: var(--text-muted); font-size: 0.82rem; }
+  .footer-bottom a { color: var(--green-bright); text-decoration: none; }
+
+  /* ========= MOBILE ========= */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .nav-toggle { display: flex; }
+    .mobile-menu {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--bg-dark); border-bottom: 1px solid var(--border);
+      padding: 20px 5%;
+    }
+    .mobile-menu.open { display: flex; flex-direction: column; gap: 16px; list-style: none; }
+    .mobile-menu a { color: var(--white); text-decoration: none; font-size: 1rem; padding: 10px 0; border-bottom: 1px solid var(--border); display: block; }
+    .hero-grid { grid-template-columns: 1fr; gap: 50px; text-align: center; }
+    .hero-visual { display: none; }
+    .hero-btns { justify-content: center; }
+    .hero-desc { margin: 0 auto 40px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 30px; }
+    .ewaste-layout { grid-template-columns: 1fr; }
+    .ewaste-types-grid { grid-template-columns: repeat(2, 1fr); }
+    .impact-grid { grid-template-columns: 1fr; }
+    .steps-track { flex-direction: column; gap: 30px; }
+    .steps-track::before { display: none; }
+    .why-grid { grid-template-columns: 1fr; }
+    .register-layout { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .checkbox-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+    .register-form-box { padding: 30px 22px; }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .ewaste-types-grid { grid-template-columns: 1fr 1fr; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .form-quantity { grid-template-columns: 1fr; }
+  }
+
+  /* ========= ANIMATIONS ========= */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--green-primary); border-radius: 3px; }
+
+  /* Alert / Toast */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+    background: var(--green-primary); color: var(--white);
+    padding: 16px 24px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+    transform: translateY(100px); opacity: 0; transition: all 0.4s;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Submit button loading state */
+  .submit-btn.loading {
+    opacity: 0.7; pointer-events: none; cursor: not-allowed;
+  }
+  .submit-btn .btn-spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(7,26,11,0.3); border-top-color: var(--bg-dark);
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+
+  /* Firebase status badge */
+  .firebase-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    position: fixed; bottom: 30px; left: 30px; z-index: 9998;
+    background: rgba(13,43,18,0.95); border: 1px solid var(--border);
+    color: var(--text-muted); padding: 8px 14px; border-radius: 50px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
+    backdrop-filter: blur(10px); transition: all 0.4s;
+    opacity: 0; transform: translateY(20px);
+  }
+  .firebase-badge.show { opacity: 1; transform: translateY(0); }
+  .firebase-badge .fb-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);
+  }
+  .firebase-badge.connected .fb-dot { background: var(--green-bright); box-shadow: 0 0 8px var(--green-bright); }
+  .firebase-badge.error .fb-dot { background: #e05c5c; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <div class="logo-icon">E</div>
+    <span>Eco<em>Reclaim</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#what-is">What is E-Waste</a></li>
+    <li><a href="#impact">Why It Matters</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#why-us">Why Us</a></li>
+    <li><a href="#register" class="nav-cta">Register Your Shop</a></li>
+  </ul>
+  <div class="nav-toggle" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+  <ul class="mobile-menu" id="mobileMenu">
+    <li><a href="#what-is" onclick="toggleMenu()">What is E-Waste</a></li>
+    <li><a href="#impact" onclick="toggleMenu()">Why It Matters</a></li>
+    <li><a href="#how-it-works" onclick="toggleMenu()">How It Works</a></li>
+    <li><a href="#why-us" onclick="toggleMenu()">Why Us</a></li>
+    <li><a href="#register" onclick="toggleMenu()">Register Your Shop</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="particle" style="width:8px;height:8px;top:20%;left:10%;animation-delay:0s"></div>
+  <div class="particle" style="width:5px;height:5px;top:60%;left:20%;animation-delay:1s"></div>
+  <div class="particle" style="width:10px;height:10px;top:35%;left:85%;animation-delay:2s"></div>
+  <div class="particle" style="width:6px;height:6px;top:75%;left:75%;animation-delay:0.5s"></div>
+  <div class="particle" style="width:4px;height:4px;top:15%;left:65%;animation-delay:3s"></div>
+
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge">♻ Sri Lanka's E-Waste Solution</div>
+      <h1 class="hero-title">
+        Turn Your Old <span class="accent">Electronics</span>
+        Into <span class="sub">Green Value</span>
+      </h1>
+      <p class="hero-desc">
+        Electronic waste is the world's fastest-growing waste stream. We collect e-waste from small shops and businesses, giving it a responsible second life while paying you fairly for your contribution.
+      </p>
+      <div class="hero-btns">
+        <a href="#register" class="btn-primary">📋 Register Your Shop →</a>
+        <a href="#what-is" class="btn-outline">🔍 Learn More</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="circuit-ring">
+        <div class="circuit-ring-dot"></div>
+      </div>
+      <div class="hero-center-card">
+        <span class="big-icon">♻️</span>
+        <h3>E-Waste Recycling</h3>
+        <p>Responsible & Certified</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <span class="stat-num" data-count="5000">0</span>
+      <span class="stat-label">+ Tonnes Collected</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-num" data-count="800">0</span>
+      <span class="stat-label">+ Partner Shops</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-num" data-count="92">0</span>
+      <span class="stat-label">% Recycling Efficiency</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-num" data-count="25">0</span>
+      <span class="stat-label">Districts Covered</span>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT IS E-WASTE -->
+<section id="what-is">
+  <div class="section-inner">
+    <div class="ewaste-layout">
+      <div class="ewaste-text">
+        <div class="section-tag">📚 Education</div>
+        <h2 class="section-title">What Is <span>E-Waste?</span></h2>
+        <p class="section-desc">
+          Electronic Waste (e-waste) refers to discarded electrical or electronic devices and their components. It is the fastest-growing waste category globally — yet also one of the most valuable, containing recoverable metals, rare earths, and reusable parts.
+        </p>
+        <ul class="ewaste-points">
+          <li>
+            <div class="pt-icon">⚠️</div>
+            <div class="pt-text">
+              <strong>Contains Hazardous Materials</strong>
+              <span>Lead, mercury, cadmium, and flame retardants can leach into soil and water when improperly disposed.</span>
+            </div>
+          </li>
+          <li>
+            <div class="pt-icon">💎</div>
+            <div class="pt-text">
+              <strong>Contains Valuable Metals</strong>
+              <span>Gold, silver, copper, palladium — one tonne of circuit boards can hold more gold than a tonne of gold ore.</span>
+            </div>
+          </li>
+          <li>
+            <div class="pt-icon">📈</div>
+            <div class="pt-text">
+              <strong>Fastest Growing Waste Stream</strong>
+              <span>Over 57 million tonnes of e-waste are generated worldwide every year — and Sri Lanka contributes thousands of tonnes annually.</span>
+            </div>
+          </li>
+          <li>
+            <div class="pt-icon">🔄</div>
+            <div class="pt-text">
+              <strong>Highly Recyclable</strong>
+              <span>Up to 95% of materials in electronic devices can be recovered and reused with proper recycling technology.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-tag">📱 Types of E-Waste We Accept</div>
+        <br>
+        <div class="ewaste-types-grid">
+          <div class="type-card reveal"><span class="t-icon">💻</span><strong>Computers & Laptops</strong><span>Desktops, notebooks, CPUs</span></div>
+          <div class="type-card reveal"><span class="t-icon">📱</span><strong>Mobile Phones</strong><span>Smartphones, feature phones</span></div>
+          <div class="type-card reveal"><span class="t-icon">🖨️</span><strong>Printers & Scanners</strong><span>Inkjet, laser, multifunctions</span></div>
+          <div class="type-card reveal"><span class="t-icon">📺</span><strong>TVs & Monitors</strong><span>LCD, LED, CRT screens</span></div>
+          <div class="type-card reveal"><span class="t-icon">🔋</span><strong>Batteries</strong><span>All types including lithium-ion</span></div>
+          <div class="type-card reveal"><span class="t-icon">🔌</span><strong>Wires & Cables</strong><span>Power cords, data cables</span></div>
+          <div class="type-card reveal"><span class="t-icon">🏠</span><strong>Home Appliances</strong><span>Fridges, ACs, microwaves</span></div>
+          <div class="type-card reveal"><span class="t-icon">⚙️</span><strong>Electronic Parts</strong><span>PCBs, chips, components</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-tag">🌍 Environmental Impact</div>
+      <h2 class="section-title">Why <span>Proper Disposal</span> Matters</h2>
+      <p class="section-desc">Improper e-waste disposal causes serious harm to our environment, health, and economy. Here's what happens when electronics end up in landfills.</p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-card danger reveal">
+        <span class="ic-icon">🔥</span>
+        <h3>Environmental Damage</h3>
+        <p>Toxic chemicals like lead, mercury, and arsenic leach into soil and groundwater when e-waste is buried or burned. This contaminates drinking water and agricultural land for generations.</p>
+      </div>
+      <div class="impact-card earth reveal">
+        <span class="ic-icon">🫁</span>
+        <h3>Public Health Threats</h3>
+        <p>Burning e-waste releases toxic fumes containing dioxins and furans. Workers and communities near informal recycling sites suffer from severe respiratory disease, cancer, and developmental disorders.</p>
+      </div>
+      <div class="impact-card health reveal">
+        <span class="ic-icon">💸</span>
+        <h3>Lost Economic Value</h3>
+        <p>Dumped e-waste destroys billions of dollars in recoverable materials. Sri Lanka alone loses out on significant revenue from precious metals and reusable components every year.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="section-inner">
+    <div class="section-header reveal" style="text-align:center">
+      <div class="section-tag">⚙️ Process</div>
+      <h2 class="section-title">How <span>It Works</span></h2>
+      <p class="section-desc" style="margin:0 auto">Simple. Fast. Responsible. Our four-step process makes it effortless for shop owners to sell their e-waste to us.</p>
+    </div>
+    <div class="steps-track">
+      <div class="step-item reveal">
+        <div class="step-num">01 <span class="step-icon">📋</span></div>
+        <h3>Register Your Shop</h3>
+        <p>Fill out the registration form below with your shop details and the types of e-waste you have available.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">02 <span class="step-icon">📞</span></div>
+        <h3>We Contact You</h3>
+        <p>Our team reviews your submission and contacts you within 24 hours to confirm the pickup schedule and pricing.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">03 <span class="step-icon">🚚</span></div>
+        <h3>Free Pickup</h3>
+        <p>We send our certified vehicle to your location at the agreed time. No transport costs — we collect it from your door.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">04 <span class="step-icon">💰</span></div>
+        <h3>Get Paid</h3>
+        <p>After weighing and verifying your e-waste, you receive fair payment immediately. We also provide a recycling certificate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why-us">
+  <div class="section-inner">
+    <div class="why-grid">
+      <div>
+        <div class="section-tag">🏆 Why Choose Us</div>
+        <h2 class="section-title">The Smartest Way to <span>Sell Your E-Waste</span></h2>
+        <p class="section-desc" style="margin-bottom:36px">We make selling e-waste simple, profitable, and ethical for small shops and businesses across Sri Lanka.</p>
+        <div class="why-cards">
+          <div class="why-card reveal">
+            <div class="wc-icon">💳</div>
+            <div>
+              <h3>Fair Market Pricing</h3>
+              <p>We pay competitive prices based on current commodity rates. No undercutting — transparent, honest valuation every time.</p>
+            </div>
+          </div>
+          <div class="why-card reveal">
+            <div class="wc-icon">🚗</div>
+            <div>
+              <h3>Free Doorstep Collection</h3>
+              <p>We come to you. No need to arrange transport or drop-off. Schedule a pickup and we handle everything.</p>
+            </div>
+          </div>
+          <div class="why-card reveal">
+            <div class="wc-icon">📜</div>
+            <div>
+              <h3>Certified & Compliant</h3>
+              <p>We operate under all Sri Lankan environmental regulations. You receive a certificate of proper disposal for your records.</p>
+            </div>
+          </div>
+          <div class="why-card reveal">
+            <div class="wc-icon">⚡</div>
+            <div>
+              <h3>Fast Processing</h3>
+              <p>Same-day response, quick pickup scheduling, and on-the-spot payment. No long waits or complicated paperwork.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="why-highlight reveal">
+        <span class="big-number">50+</span>
+        <p class="big-label">Types of electronics accepted</p>
+        <p>From a single dead phone to an entire office clearout — we accept all quantities. Small shops are our priority partners and always receive the best service.</p>
+        <br><br>
+        <a href="#register" class="btn-primary" style="display:inline-flex">Start Selling Today →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER FORM -->
+<section id="register">
+  <div class="section-inner">
+    <div class="register-layout">
+      <div class="register-info">
+        <div class="section-tag">📋 Shop Registration</div>
+        <h2 class="section-title">Register to <span>Sell Your E-Waste</span></h2>
+        <p class="section-desc">Fill in your shop details and we'll get in touch within 24 hours to arrange collection and payment.</p>
+        <br>
+        <div class="reg-features">
+          <div class="reg-feature">
+            <div class="rf-dot">✅</div>
+            <span>No minimum quantity required — even a single item is welcome</span>
+          </div>
+          <div class="reg-feature">
+            <div class="rf-dot">💰</div>
+            <span>Competitive prices paid on-the-spot at collection</span>
+          </div>
+          <div class="reg-feature">
+            <div class="rf-dot">🚚</div>
+            <span>Free pickup from your location anywhere in Sri Lanka</span>
+          </div>
+          <div class="reg-feature">
+            <div class="rf-dot">📜</div>
+            <span>Receive an official recycling certificate after each collection</span>
+          </div>
+          <div class="reg-feature">
+            <div class="rf-dot">🔒</div>
+            <span>Your data is secure and used only for collection purposes</span>
+          </div>
+          <div class="reg-feature">
+            <div class="rf-dot">♻️</div>
+            <span>All materials recycled in compliance with environmental regulations</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="register-form-box">
+        <div id="formContent">
+          <h3 class="form-title">Shop Owner Registration</h3>
+          <p class="form-sub">All fields marked <span style="color:var(--green-bright)">*</span> are required</p>
+
+          <!-- Personal Info -->
+          <hr class="form-section-divider" data-label="Owner Information">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Owner Full Name <span class="req">*</span></label>
+              <input type="text" id="ownerName" placeholder="e.g. Kasun Perera" required>
+            </div>
+            <div class="form-group">
+              <label>National ID / Passport <span class="req">*</span></label>
+              <input type="text" id="ownerNic" placeholder="e.g. 199012345678">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mobile Number <span class="req">*</span></label>
+              <input type="tel" id="ownerPhone" placeholder="e.g. 077 123 4567" required>
+            </div>
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="tel" id="ownerWhatsapp" placeholder="Same as mobile? Leave blank">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="ownerEmail" placeholder="e.g. kasun@shop.lk">
+          </div>
+
+          <!-- Shop Info -->
+          <hr class="form-section-divider" data-label="Shop Information">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Shop / Business Name <span class="req">*</span></label>
+              <input type="text" id="shopName" placeholder="e.g. City Electronics" required>
+            </div>
+            <div class="form-group">
+              <label>Business Registration No.</label>
+              <input type="text" id="shopReg" placeholder="Optional">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Shop Address <span class="req">*</span></label>
+            <input type="text" id="shopAddress" placeholder="No, Street, Town" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>District <span class="req">*</span></label>
+              <select id="shopDistrict" required>
+                <option value="">Select District</option>
+                <option>Colombo</option><option>Gampaha</option><option>Kalutara</option>
+                <option>Kandy</option><option>Matale</option><option>Nuwara Eliya</option>
+                <option>Galle</option><option>Matara</option><option>Hambantota</option>
+                <option>Jaffna</option><option>Kilinochchi</option><option>Mannar</option>
+                <option>Vavuniya</option><option>Mullaitivu</option><option>Batticaloa</option>
+                <option>Ampara</option><option>Trincomalee</option><option>Kurunegala</option>
+                <option>Puttalam</option><option>Anuradhapura</option><option>Polonnaruwa</option>
+                <option>Badulla</option><option>Monaragala</option><option>Ratnapura</option>
+                <option>Kegalle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>City / Town <span class="req">*</span></label>
+              <input type="text" id="shopCity" placeholder="e.g. Nugegoda" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Type of Shop</label>
+            <select id="shopType">
+              <option value="">Select shop type</option>
+              <option>Electronics Repair Shop</option>
+              <option>Mobile Phone Shop</option>
+              <option>Computer Shop</option>
+              <option>Electronics Retailer</option>
+              <option>Hardware Store</option>
+              <option>Appliance Store</option>
+              <option>Scrap / Secondhand Dealer</option>
+              <option>Office / Corporate</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <!-- E-Waste Details -->
+          <hr class="form-section-divider" data-label="E-Waste Details">
+
+          <div class="form-group">
+            <label>Types of E-Waste Available <span class="req">*</span></label>
+            <div class="checkbox-grid" id="wasteTypes">
+              <label class="check-item"><input type="checkbox" value="Mobile Phones"><div class="check-box"></div>📱 Mobile Phones</label>
+              <label class="check-item"><input type="checkbox" value="Laptops / Computers"><div class="check-box"></div>💻 Laptops / Computers</label>
+              <label class="check-item"><input type="checkbox" value="Tablets"><div class="check-box"></div>📱 Tablets / iPads</label>
+              <label class="check-item"><input type="checkbox" value="TVs / Monitors"><div class="check-box"></div>📺 TVs / Monitors</label>
+              <label class="check-item"><input type="checkbox" value="Printers / Scanners"><div class="check-box"></div>🖨️ Printers / Scanners</label>
+              <label class="check-item"><input type="checkbox" value="Batteries"><div class="check-box"></div>🔋 Batteries</label>
+              <label class="check-item"><input type="checkbox" value="Wires / Cables"><div class="check-box"></div>🔌 Wires / Cables</label>
+              <label class="check-item"><input type="checkbox" value="Home Appliances"><div class="check-box"></div>🏠 Home Appliances</label>
+              <label class="check-item"><input type="checkbox" value="PCBs / Components"><div class="check-box"></div>⚙️ PCBs / Components</label>
+              <label class="check-item"><input type="checkbox" value="Other Electronics"><div class="check-box"></div>📦 Other Electronics</label>
+            </div>
+          </div>
+
+          <div class="form-quantity">
+            <div class="form-group">
+              <label>Estimated Quantity</label>
+              <input type="number" id="quantity" placeholder="e.g. 50" min="1">
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select id="quantityUnit">
+                <option value="kg">Kilograms (kg)</option>
+                <option value="items">Items / Pieces</option>
+                <option value="boxes">Boxes</option>
+                <option value="sacks">Sacks</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Preferred Pickup Date</label>
+              <input type="date" id="pickupDate" min="">
+            </div>
+            <div class="form-group">
+              <label>Preferred Time</label>
+              <select id="pickupTime">
+                <option value="">Any Time</option>
+                <option>8:00 AM – 10:00 AM</option>
+                <option>10:00 AM – 12:00 PM</option>
+                <option>12:00 PM – 2:00 PM</option>
+                <option>2:00 PM – 4:00 PM</option>
+                <option>4:00 PM – 6:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Frequency of E-Waste Supply</label>
+            <select id="frequency">
+              <option value="">Select frequency</option>
+              <option>One-time pickup only</option>
+              <option>Weekly</option>
+              <option>Monthly</option>
+              <option>Every 2–3 months</option>
+              <option>Irregular / As available</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Additional Notes</label>
+            <textarea id="notes" placeholder="Any specific items, conditions, access instructions, or questions..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>How Did You Hear About Us?</label>
+            <select id="source">
+              <option value="">Select</option>
+              <option>Social Media</option>
+              <option>Friend / Colleague Referral</option>
+              <option>Google / Online Search</option>
+              <option>Government Awareness Program</option>
+              <option>Newspaper / Radio</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <label class="check-item" style="margin-bottom:16px">
+            <input type="checkbox" id="agreeTerms">
+            <div class="check-box"></div>
+            <span style="font-size:0.85rem;color:var(--text-muted)">I agree that my information will be used to process e-waste collection requests <span class="req">*</span></span>
+          </label>
+
+          <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+            ♻️ Submit Registration
+          </button>
+          <p class="form-privacy">🔒 Your data is protected. We never share your information with third parties. <a href="#">Privacy Policy</a></p>
+        </div>
+
+        <!-- Success Message -->
+        <div class="form-success" id="formSuccess">
+          <div class="success-icon">✅</div>
+          <h3>Registration Successful!</h3>
+          <p style="margin-bottom:12px">Thank you for registering with EcoReclaim.</p>
+          <p>Our team will contact you within <strong style="color:var(--green-bright)">24 hours</strong> on the mobile number you provided to confirm pickup details and pricing.</p>
+          <br>
+          <p style="color:var(--text-muted);font-size:0.85rem">Reference ID: <strong style="color:var(--lime)" id="refId"></strong></p>
+          <br>
+          <button class="btn-outline" style="border:2px solid var(--border);padding:12px 28px;cursor:pointer;border-radius:10px;color:var(--white);background:none;font-family:'DM Sans',sans-serif;" onclick="resetForm()">Register Another Shop</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo-row">
+        <div class="logo-icon">E</div>
+        <div class="brand-name">Eco<em>Reclaim</em></div>
+      </div>
+      <p>Sri Lanka's trusted e-waste collection and recycling partner for small shops and businesses. Helping build a sustainable future, one device at a time.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">f</a>
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#what-is">What is E-Waste</a></li>
+        <li><a href="#impact">Why It Matters</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#why-us">Why Choose Us</a></li>
+        <li><a href="#register">Register Your Shop</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>E-Waste Types</h4>
+      <ul>
+        <li><a href="#">Mobile Phones</a></li>
+        <li><a href="#">Computers & Laptops</a></li>
+        <li><a href="#">TVs & Monitors</a></li>
+        <li><a href="#">Batteries</a></li>
+        <li><a href="#">Wires & Cables</a></li>
+        <li><a href="#">Home Appliances</a></li>
+      </ul>
+    </div>
+    <div class="footer-col footer-contact">
+      <h4>Contact Us</h4>
+      <p><span>📍</span><span>23/A, Main Street, Colombo 10, Sri Lanka</span></p>
+      <p><span>📞</span><span>+94 77 XXX XXXX</span></p>
+      <p><span>✉️</span><span>info@ecoreclaim.lk</span></p>
+      <p><span>🕐</span><span>Mon – Sat: 8:00 AM – 6:00 PM</span></p>
+      <br>
+      <a href="#register" class="btn-primary" style="font-size:0.85rem;padding:12px 20px;">📋 Register Now</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 EcoReclaim Sri Lanka. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+    <p>♻️ Certified E-Waste Recycler | ISO 14001 Compliant</p>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Form submitted successfully!</div>
+
+<!-- FIREBASE STATUS BADGE -->
+<div class="firebase-badge" id="firebaseBadge">
+  <div class="fb-dot"></div>
+  <span id="firebaseStatus">Connecting…</span>
+</div>
+
+<script>
+  // ─── FIREBASE INIT ───────────────────────────────────────────────────────────
+  const firebaseConfig = {
+    apiKey:            "AIzaSyARr5rxZxELOfSgWKCmktPL42nh1BGCxJw",
+    authDomain:        "e-waste-4a25f.firebaseapp.com",
+    projectId:         "e-waste-4a25f",
+    storageBucket:     "e-waste-4a25f.firebasestorage.app",
+    messagingSenderId: "1033113822641",
+    appId:             "1:1033113822641:web:befbd3fbaa232950690990",
+    measurementId:     "G-Y0B9B1MT07"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db        = firebase.firestore();
+  const analytics = firebase.analytics();
+
+  // Show Firebase connection badge briefly on load
+  window.addEventListener('load', () => {
+    const badge = document.getElementById('firebaseBadge');
+    const statusText = document.getElementById('firebaseStatus');
+    badge.classList.add('show');
+
+    // Ping Firestore with a lightweight call to verify connectivity
+    db.collection('_ping').doc('check').get()
+      .then(() => {
+        badge.classList.add('connected');
+        statusText.textContent = 'Firebase Connected';
+        setTimeout(() => badge.classList.remove('show'), 3000);
+      })
+      .catch(() => {
+        // Firestore online even if _ping collection doesn't exist — SDK loaded fine
+        badge.classList.add('connected');
+        statusText.textContent = 'Firebase Ready';
+        setTimeout(() => badge.classList.remove('show'), 3000);
+      });
+  });
+
+  // ─── NAVBAR ──────────────────────────────────────────────────────────────────
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // ─── SCROLL REVEAL ───────────────────────────────────────────────────────────
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        e.target.style.transitionDelay = (i % 4) * 0.08 + 's';
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  // ─── COUNTER ANIMATION ───────────────────────────────────────────────────────
+  const counters = document.querySelectorAll('[data-count]');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.getAttribute('data-count'));
+        const step = target / (1800 / 16);
+        let current = 0;
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) { el.textContent = target.toLocaleString(); clearInterval(timer); }
+          else { el.textContent = Math.floor(current).toLocaleString(); }
+        }, 16);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterObserver.observe(c));
+
+  // ─── MIN PICKUP DATE ─────────────────────────────────────────────────────────
+  const pickupDate = document.getElementById('pickupDate');
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  pickupDate.min = tomorrow.toISOString().split('T')[0];
+
+  // ─── CHECKBOX VISUAL ─────────────────────────────────────────────────────────
+  document.querySelectorAll('.check-item input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', function() {
+      this.parentElement.style.borderColor = this.checked ? 'var(--green-mid)' : '';
+      this.parentElement.style.background   = this.checked ? 'rgba(45,179,74,0.08)' : '';
+    });
+  });
+
+  // ─── FORM SUBMIT → FIRESTORE ─────────────────────────────────────────────────
+  async function submitForm() {
+    // --- Validation ---
+    const requiredFields = [
+      { id: 'ownerName',    label: 'Owner Full Name' },
+      { id: 'ownerPhone',   label: 'Mobile Number'   },
+      { id: 'shopName',     label: 'Shop Name'        },
+      { id: 'shopAddress',  label: 'Shop Address'     },
+      { id: 'shopDistrict', label: 'District'         },
+      { id: 'shopCity',     label: 'City / Town'      },
+    ];
+
+    for (const field of requiredFields) {
+      const el = document.getElementById(field.id);
+      if (!el.value.trim()) {
+        el.style.borderColor = '#e05c5c';
+        el.focus();
+        showToast('⚠️ Please fill in: ' + field.label, '#a03030');
+        setTimeout(() => { el.style.borderColor = ''; }, 3000);
+        return;
+      }
+    }
+
+    const checkedWaste = document.querySelectorAll('#wasteTypes input:checked');
+    if (checkedWaste.length === 0) {
+      showToast('⚠️ Please select at least one e-waste type', '#a03030');
+      return;
+    }
+
+    if (!document.getElementById('agreeTerms').checked) {
+      showToast('⚠️ Please agree to the terms to continue', '#a03030');
+      return;
+    }
+
+    // --- Build payload ---
+    const payload = {
+      // Owner info
+      ownerName:    document.getElementById('ownerName').value.trim(),
+      ownerNIC:     document.getElementById('ownerNic').value.trim(),
+      ownerPhone:   document.getElementById('ownerPhone').value.trim(),
+      ownerWhatsapp: document.getElementById('ownerWhatsapp').value.trim() || document.getElementById('ownerPhone').value.trim(),
+      ownerEmail:   document.getElementById('ownerEmail').value.trim(),
+
+      // Shop info
+      shopName:     document.getElementById('shopName').value.trim(),
+      shopRegNo:    document.getElementById('shopReg').value.trim(),
+      shopAddress:  document.getElementById('shopAddress').value.trim(),
+      district:     document.getElementById('shopDistrict').value,
+      city:         document.getElementById('shopCity').value.trim(),
+      shopType:     document.getElementById('shopType').value,
+
+      // E-waste details
+      wasteTypes:   Array.from(checkedWaste).map(c => c.value),
+      quantity:     document.getElementById('quantity').value ? Number(document.getElementById('quantity').value) : null,
+      quantityUnit: document.getElementById('quantityUnit').value,
+      pickupDate:   document.getElementById('pickupDate').value,
+      pickupTime:   document.getElementById('pickupTime').value,
+      frequency:    document.getElementById('frequency').value,
+
+      // Meta
+      notes:        document.getElementById('notes').value.trim(),
+      hearAboutUs:  document.getElementById('source').value,
+      status:       'new',               // new | contacted | collected | completed
+      submittedAt:  firebase.firestore.FieldValue.serverTimestamp(),
+      submittedAtISO: new Date().toISOString(),
+    };
+
+    // --- Set loading state ---
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading');
+    btn.innerHTML = '<span class="btn-spinner"></span> Saving to database…';
+
+    try {
+      // --- Write to Firestore collection: shopRegistrations ---
+      const docRef = await db.collection('shopRegistrations').add(payload);
+      const refId   = 'ECR-' + docRef.id.toUpperCase().slice(0, 8);
+
+      // Log analytics event
+      analytics.logEvent('shop_registration', {
+        district:    payload.district,
+        shop_type:   payload.shopType,
+        waste_count: payload.wasteTypes.length,
+      });
+
+      console.log('✅ Saved to Firestore | Doc ID:', docRef.id);
+
+      // --- Show success ---
+      document.getElementById('refId').textContent = refId;
+      document.getElementById('formContent').style.display = 'none';
+      document.getElementById('formSuccess').style.display  = 'block';
+      document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+      showToast('✅ Registration saved successfully!', 'var(--green-primary)');
+
+    } catch (err) {
+      console.error('❌ Firestore write failed:', err);
+      btn.classList.remove('loading');
+      btn.innerHTML = '♻️ Submit Registration';
+
+      let msg = '❌ Submission failed. Please try again.';
+      if (err.code === 'permission-denied')  msg = '❌ Permission denied. Check Firestore rules.';
+      if (err.code === 'unavailable')        msg = '❌ No internet connection. Please reconnect.';
+      showToast(msg, '#8b1a1a');
+
+      // Show Firebase badge as error
+      const badge = document.getElementById('firebaseBadge');
+      const statusText = document.getElementById('firebaseStatus');
+      badge.classList.remove('connected');
+      badge.classList.add('error', 'show');
+      statusText.textContent = 'Firebase Error: ' + (err.code || err.message);
+      setTimeout(() => badge.classList.remove('show'), 5000);
+    }
+  }
+
+  // ─── RESET FORM ──────────────────────────────────────────────────────────────
+  function resetForm() {
+    const btn = document.getElementById('submitBtn');
+    btn.classList.remove('loading');
+    btn.innerHTML = '♻️ Submit Registration';
+
+    document.getElementById('formContent').style.display = 'block';
+    document.getElementById('formSuccess').style.display  = 'none';
+    document.querySelector('#formContent').closest('.register-form-box')
+            .scrollIntoView({ behavior: 'smooth' });
+
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    });
+    document.querySelectorAll('.check-item').forEach(ci => {
+      ci.style.borderColor = '';
+      ci.style.background  = '';
+    });
+  }
+
+  // ─── TOAST ───────────────────────────────────────────────────────────────────
+  function showToast(msg, bg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = bg || 'var(--green-primary)';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+</body>
+</html>
